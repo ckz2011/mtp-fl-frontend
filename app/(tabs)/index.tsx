@@ -6,7 +6,7 @@ import {
   Text,
   Button,
   Image,
-  ActivityIndicator
+  ActivityIndicator,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Badge } from "react-native-elements";
@@ -21,7 +21,7 @@ export default function HomeScreen() {
   const [image, setImage] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [showUploadImageButton, setShowImageButton] = useState(false);
+  const [showUploadImageButton, setShowUploadImageButton] = useState(false);
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -33,7 +33,7 @@ export default function HomeScreen() {
 
     if (!result.canceled) {
       setImage(result.assets[0].uri);
-      setShowImageButton(true);
+      setShowUploadImageButton(true);
     }
   };
 
@@ -45,33 +45,32 @@ export default function HomeScreen() {
 
     setLoading(true);
     let localUri = image;
-    let filename = localUri.split('/').pop();
+    let filename = localUri.split("/").pop();
     let match = /\.(\w+)$/.exec(filename);
     let type = match ? `image/${match[1]}` : `image`;
 
     let formData = new FormData();
-    formData.append('file', { uri: localUri, name: filename, type });
+    formData.append("file", { uri: localUri, name: filename, type });
 
     try {
-      let response = await fetch('http://192.168.1.12:5002/predict', {
-        method: 'POST',
+      let response = await fetch("http://192.168.1.12:5002/predict", {
+        method: "POST",
         body: formData,
         headers: {
-          'Content-Type': 'multipart/form-data',
+          "Content-Type": "multipart/form-data",
         },
       });
 
       let result = await response.json();
       setResult(result);
-      // setImage(null);
-      setShowImageButton(false);
+      setShowUploadImageButton(false);
     } catch (error) {
       console.error(error);
-      alert('An error occurred. Please try again.');
-      setShowImageButton(false);
+      alert("An error occurred. Please try again.");
+      setShowUploadImageButton(false);
     } finally {
       setLoading(false);
-      setShowImageButton(false);
+      setShowUploadImageButton(false);
     }
   };
 
@@ -84,7 +83,6 @@ export default function HomeScreen() {
         end={{ x: 1, y: 0 }}
       >
         <Text style={styles.headerText}>A Localised Diagnosis Application</Text>
-        {/* Add Badge to indicate app is in development */}
         <Badge
           value="In Development Phase. Only for Academic Purposes."
           badgeStyle={styles.badge}
@@ -97,16 +95,28 @@ export default function HomeScreen() {
           <HelloWave />
         </ThemedView>
         <View style={styles.container}>
-          <Button title="Pick an image from camera roll" onPress={pickImage} />
+          <Button title="Select an X-Ray to Diagnose for Pneumonia" onPress={pickImage} style={styles.button} />
           <View>
             {image && <Image source={{ uri: image }} style={styles.image} />}
           </View>
-          {image && showUploadImageButton && <Button title="Upload Image" onPress={uploadImage} />}
+          {image && showUploadImageButton && (
+            <Button title="Upload Image" onPress={uploadImage} />
+          )}
           {loading && <ActivityIndicator size="large" color="#0000ff" />}
           {result && (
             <View style={styles.resultContainer}>
-              <Text style={styles.resultText}>{result.result}</Text>
-              <Text style={styles.resultText}>
+              <Text
+                style={[
+                  styles.resultText,
+                  {
+                    color:
+                      result.result === "Pneumonia Detected" ? "red" : "green",
+                  },
+                ]}
+              >
+                {result.result}
+              </Text>
+              <Text style={styles.confidenceText}>
                 Confidence: {result.confidence}%
               </Text>
             </View>
@@ -118,6 +128,20 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  button: {
+    backgroundColor: 'lightblue', // Light blue background
+    borderRadius: 25,  // Rounded edges
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 10,
+  },
+  buttonText: {
+    color: 'white', // Text color
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
   container: {
     flex: 1,
     backgroundColor: "#ffffff",
@@ -158,17 +182,32 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   image: {
-    width: 300,
-    height: 300,
-    resizeMode: 'contain',
-    marginVertical: 16,
+    width: 300, // Width of the image
+    height: 300, // Height of the image
+    resizeMode: "contain", // Ensures the image is scaled while maintaining its aspect ratio
+    marginVertical: 16, // Adds margin above and below the image
+    borderRadius: 15, // Round the corners
+    alignSelf: 'center', // Centers the image horizontally
   },
   resultContainer: {
-    marginTop: 16,
-    alignItems: 'center',
+    marginTop: 20, // Adds space above the result container
+    padding: 20, // Simpler padding
+    borderRadius: 10, // Rounded corners
+    backgroundColor: '#ecf0f1', // Light gray background for the result container
+    alignItems: 'center', // Centers the content horizontally
+    justifyContent: 'center', // Centers the content vertically
+    maxWidth: 350, // Maximum width to control the container size
+    marginHorizontal: 20, // Horizontal margin for better placement
   },
   resultText: {
-    fontSize: 18,
-    fontWeight: 'bold',
+    fontSize: 22, // Large font size for the result text
+    fontWeight: "bold", // Bold result text
+    textAlign: 'center', // Centers the result text
+    marginBottom: 10, // Adds spacing below the result text
+  },
+  confidenceText: {
+    fontSize: 18, // Slightly smaller than the result text
+    color: '#16a085', // Green color for the confidence percentage
+    textAlign: 'center', // Centers the confidence text
   },
 });
