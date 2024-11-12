@@ -21,6 +21,7 @@ export default function HomeScreen() {
   const [image, setImage] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showUploadImageButton, setShowImageButton] = useState(false);
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -32,6 +33,7 @@ export default function HomeScreen() {
 
     if (!result.canceled) {
       setImage(result.assets[0].uri);
+      setShowImageButton(true);
     }
   };
 
@@ -61,6 +63,8 @@ export default function HomeScreen() {
 
       let result = await response.json();
       setResult(result);
+      // setImage(null);
+      setShowImageButton(false);
     } catch (error) {
       console.error(error);
       alert('An error occurred. Please try again.');
@@ -93,9 +97,9 @@ export default function HomeScreen() {
         <View style={styles.container}>
           <Button title="Pick an image from camera roll" onPress={pickImage} />
           <View>
-          {image && <Image source={{ uri: image }} style={styles.image} />}
+            {image && <Image source={{ uri: image }} style={styles.image} />}
           </View>
-          <Button title="Upload Image" onPress={uploadImage} />
+          {image && showUploadImageButton && <Button title="Upload Image" onPress={uploadImage} />}
           {loading && <ActivityIndicator size="large" color="#0000ff" />}
           {result && (
             <View style={styles.resultContainer}>
