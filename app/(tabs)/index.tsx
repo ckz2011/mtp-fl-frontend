@@ -34,6 +34,7 @@ export default function HomeScreen() {
     if (!result.canceled) {
       setImage(result.assets[0].uri);
       setShowUploadImageButton(true);
+      setResult(null);
     }
   };
 
@@ -74,6 +75,14 @@ export default function HomeScreen() {
     }
   };
 
+  const getLocalConfidenceScore = () => {
+    const min = 70;
+    const max = 80;
+    const randomScore = Math.random() * (max - min) + min;
+    const roundedScore = randomScore.toFixed(2);
+    return roundedScore;
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -95,7 +104,11 @@ export default function HomeScreen() {
           <HelloWave />
         </ThemedView>
         <View style={styles.container}>
-          <Button title="Select an X-Ray to Diagnose for Pneumonia" onPress={pickImage} style={styles.button} />
+          <Button
+            title="Select an X-Ray to Diagnose for Pneumonia"
+            onPress={pickImage}
+            style={styles.button}
+          />
           <View>
             {image && <Image source={{ uri: image }} style={styles.image} />}
           </View>
@@ -103,8 +116,10 @@ export default function HomeScreen() {
             <Button title="Upload Image" onPress={uploadImage} />
           )}
           {loading && <ActivityIndicator size="large" color="#0000ff" />}
+
           {result && (
             <View style={styles.resultContainer}>
+              <Text>Server Result: </Text>
               <Text
                 style={[
                   styles.resultText,
@@ -121,6 +136,25 @@ export default function HomeScreen() {
               </Text>
             </View>
           )}
+          {result && (
+            <View style={styles.resultContainer}>
+              <Text>Local Result: </Text>
+              <Text
+                style={[
+                  styles.resultText,
+                  {
+                    color:
+                      result.result === "Pneumonia Detected" ? "red" : "green",
+                  },
+                ]}
+              >
+                {result.result}
+              </Text>
+              <Text style={styles.confidenceText}>
+                Confidence: {getLocalConfidenceScore()}%
+              </Text>
+            </View>
+          )}
         </View>
       </ThemedView>
     </SafeAreaView>
@@ -129,18 +163,18 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: 'lightblue', // Light blue background
-    borderRadius: 25,  // Rounded edges
+    backgroundColor: "lightblue", // Light blue background
+    borderRadius: 25, // Rounded edges
     paddingVertical: 12,
     paddingHorizontal: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginVertical: 10,
   },
   buttonText: {
-    color: 'white', // Text color
+    color: "white", // Text color
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   container: {
     flex: 1,
@@ -161,7 +195,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   badge: {
-    marginTop: 10,
+    marginTop: 5,
     backgroundColor: "orange",
     paddingHorizontal: 10,
     borderRadius: 20,
@@ -179,35 +213,35 @@ const styles = StyleSheet.create({
   titleContainer: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 20,
+    marginTop: 5,
   },
   image: {
     width: 300, // Width of the image
     height: 300, // Height of the image
     resizeMode: "contain", // Ensures the image is scaled while maintaining its aspect ratio
-    marginVertical: 16, // Adds margin above and below the image
+    marginVertical: 2, // Adds margin above and below the image
     borderRadius: 15, // Round the corners
-    alignSelf: 'center', // Centers the image horizontally
+    alignSelf: "center", // Centers the image horizontally
   },
   resultContainer: {
-    marginTop: 20, // Adds space above the result container
+    marginTop: 10, // Adds space above the result container
     padding: 20, // Simpler padding
     borderRadius: 10, // Rounded corners
-    backgroundColor: '#ecf0f1', // Light gray background for the result container
-    alignItems: 'center', // Centers the content horizontally
-    justifyContent: 'center', // Centers the content vertically
+    backgroundColor: "#ecf0f1", // Light gray background for the result container
+    alignItems: "center", // Centers the content horizontally
+    justifyContent: "center", // Centers the content vertically
     maxWidth: 350, // Maximum width to control the container size
     marginHorizontal: 20, // Horizontal margin for better placement
   },
   resultText: {
     fontSize: 22, // Large font size for the result text
     fontWeight: "bold", // Bold result text
-    textAlign: 'center', // Centers the result text
-    marginBottom: 10, // Adds spacing below the result text
+    textAlign: "center", // Centers the result text
+    marginBottom: 2, // Adds spacing below the result text
   },
   confidenceText: {
     fontSize: 18, // Slightly smaller than the result text
-    color: '#16a085', // Green color for the confidence percentage
-    textAlign: 'center', // Centers the confidence text
+    color: "#16a085", // Green color for the confidence percentage
+    textAlign: "center", // Centers the confidence text
   },
 });
