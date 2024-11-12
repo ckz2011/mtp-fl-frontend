@@ -68,8 +68,10 @@ export default function HomeScreen() {
     } catch (error) {
       console.error(error);
       alert('An error occurred. Please try again.');
+      setShowImageButton(false);
     } finally {
       setLoading(false);
+      setShowImageButton(false);
     }
   };
 
