@@ -22,6 +22,7 @@ export default function HomeScreen() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showUploadImageButton, setShowUploadImageButton] = useState(false);
+  const [showInfo, setShowInfo] = useState(true);
 
   const pickImage = async () => {
     let result = await ImagePicker.launchImageLibraryAsync({
@@ -35,6 +36,7 @@ export default function HomeScreen() {
       setImage(result.assets[0].uri);
       setShowUploadImageButton(true);
       setResult(null);
+      setShowInfo(false); // Hide the info container once an image is picked
     }
   };
 
@@ -103,11 +105,13 @@ export default function HomeScreen() {
           <ThemedText type="title">Welcome</ThemedText>
           <HelloWave />
         </ThemedView>
-        <View style={styles.infoContainer}>
-          <Text style={styles.infoText}>
-            Proceed to Select an X-Ray Image to detect the presence of Pneumonia. The applications fetches the predictions data from a global server via `/predict` api and also computes the results locally using TensorFlowJS
-          </Text>
-        </View>
+        {showInfo && (
+          <View style={styles.infoContainer}>
+            <Text style={styles.infoText}>
+              Proceed to Select an X-Ray Image to detect the presence of Pneumonia. The applications fetches the predictions data from a global server via `/predict` api and also computes the results locally using TensorFlowJS
+            </Text>
+          </View>
+        )}
         <View style={styles.container}>
           <Button
             title="Select an X-Ray to Diagnose for Pneumonia"
