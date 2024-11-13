@@ -6,6 +6,8 @@ import { Badge } from "react-native-elements";
 const HomeScreen = () => {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
+  const [fetching, setFetching] = useState(false);
+  const [fetchMessage, setFetchMessage] = useState(null);
 
   const generateSampleWeights = () => {
     // Create a sample JSON object to represent the weights
@@ -43,6 +45,17 @@ const HomeScreen = () => {
     }
   };
 
+  const fetchWeights = () => {
+    setFetching(true);
+    setFetchMessage(null);
+
+    // Simulate a delay to mock the activity
+    setTimeout(() => {
+      setFetching(false);
+      setFetchMessage('Weights fetched successfully');
+    }, 2000);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -58,34 +71,36 @@ const HomeScreen = () => {
           textStyle={styles.badgeText}
         />
       </LinearGradient>
+      <View style={styles.infoContainer}>
+        <Text style={styles.infoText}>This section is used only for demonstration purposes. In real-world applications, the core Federated Learning activities are done under the hood.</Text>
+      </View>
       <View style={styles.contentContainer}>
-        <Button title="Update Model Weights" onPress={updateWeights} style={styles.button} />
-        {loading && <ActivityIndicator size="large" color="#0000ff" />}
-        {message && (
-          <View style={styles.resultContainer}>
-            <Text style={styles.resultText}>{message}</Text>
-          </View>
-        )}
+        <View style={styles.halfScreen}>
+          <Text style={styles.explainText}>1. Update the locally generated weights to the central server</Text>
+          <Button title="Update Weights" onPress={updateWeights} />
+          {loading && <ActivityIndicator size="large" color="#0000ff" />}
+          {message && (
+            <View style={styles.resultContainer}>
+              <Text style={styles.resultText}>{message}</Text>
+            </View>
+          )}
+        </View>
+        <View style={styles.halfScreen}>
+          <Text style={styles.explainText}>2. Fetch the averaged out weights from Global server and update locally</Text>
+          <Button title="Fetch Weights" onPress={fetchWeights} />
+          {fetching && <ActivityIndicator size="large" color="#0000ff" />}
+          {fetchMessage && (
+            <View style={styles.resultContainer}>
+              <Text style={styles.resultText}>{fetchMessage}</Text>
+            </View>
+          )}
+        </View>
       </View>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  button: {
-    backgroundColor: "lightblue", // Light blue background
-    borderRadius: 25, // Rounded edges
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    marginVertical: 10,
-  },
-  buttonText: {
-    color: "white", // Text color
-    fontSize: 16,
-    fontWeight: "bold",
-  },
   container: {
     flex: 1,
     backgroundColor: "#ffffff",
@@ -114,45 +129,49 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 12,
   },
+  infoContainer: {
+    padding: 20,
+    backgroundColor: "#ecf0f1",
+    borderRadius: 10,
+    margin: 10,
+  },
+  infoText: {
+    fontSize: 16,
+    color: "#333",
+    textAlign: "center",
+  },
   contentContainer: {
     flex: 1,
-    padding: 16,
+    flexDirection: "column",
+  },
+  halfScreen: {
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    padding: 20,
+    marginVertical: 10,
   },
-  titleContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginTop: 5,
-  },
-  image: {
-    width: 300, // Width of the image
-    height: 300, // Height of the image
-    resizeMode: "contain", // Ensures the image is scaled while maintaining its aspect ratio
-    marginVertical: 2, // Adds margin above and below the image
-    borderRadius: 15, // Round the corners
-    alignSelf: "center", // Centers the image horizontally
+  explainText: {
+    fontSize: 16,
+    color: "#333",
+    textAlign: "center",
+    marginBottom: 10,
   },
   resultContainer: {
-    marginTop: 10, // Adds space above the result container
-    padding: 20, // Simpler padding
-    borderRadius: 10, // Rounded corners
-    backgroundColor: "#ecf0f1", // Light gray background for the result container
-    alignItems: "center", // Centers the content horizontally
-    justifyContent: "center", // Centers the content vertically
-    maxWidth: 350, // Maximum width to control the container size
-    marginHorizontal: 20, // Horizontal margin for better placement
+    marginTop: 10,
+    padding: 20,
+    borderRadius: 10,
+    backgroundColor: "#ecf0f1",
+    alignItems: "center",
+    justifyContent: "center",
+    maxWidth: 350,
+    marginHorizontal: 20,
   },
   resultText: {
-    fontSize: 22, // Large font size for the result text
-    fontWeight: "bold", // Bold result text
-    textAlign: "center", // Centers the result text
-    marginBottom: 2, // Adds spacing below the result text
-  },
-  confidenceText: {
-    fontSize: 18, // Slightly smaller than the result text
-    color: "#16a085", // Green color for the confidence percentage
-    textAlign: "center", // Centers the confidence text
+    fontSize: 22,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 2,
   },
 });
 

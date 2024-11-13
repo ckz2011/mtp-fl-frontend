@@ -103,6 +103,11 @@ export default function HomeScreen() {
           <ThemedText type="title">Welcome</ThemedText>
           <HelloWave />
         </ThemedView>
+        <View style={styles.infoContainer}>
+          <Text style={styles.infoText}>
+            Proceed to Select an X-Ray Image to detect the presence of Pneumonia. The applications fetches the predictions data from a global server via `/predict` api and also computes the results locally using TensorFlowJS
+          </Text>
+        </View>
         <View style={styles.container}>
           <Button
             title="Select an X-Ray to Diagnose for Pneumonia"
@@ -243,5 +248,16 @@ const styles = StyleSheet.create({
     fontSize: 18, // Slightly smaller than the result text
     color: "#16a085", // Green color for the confidence percentage
     textAlign: "center", // Centers the confidence text
+  },
+  infoContainer: {
+    padding: 20,
+    backgroundColor: "#ecf0f1",
+    borderRadius: 10,
+    margin: 10,
+  },
+  infoText: {
+    fontSize: 16,
+    color: "#333",
+    textAlign: "center",
   },
 });
