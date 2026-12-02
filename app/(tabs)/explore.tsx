@@ -2,58 +2,50 @@ import React, { useState } from "react";
 import { StyleSheet, View, SafeAreaView, Text, Button, ActivityIndicator } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Badge } from "react-native-elements";
+import { API_BASE_URL } from "@/constants/Api";
+
+type Status = { round: number; pending_updates: number; min_clients: number };
 
 const HomeScreen = () => {
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState(null);
-  const [fetching, setFetching] = useState(false);
-  const [fetchMessage, setFetchMessage] = useState(null);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [statusError, setStatusError] = useState<string | null>(null);
+  const [aggregating, setAggregating] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
-  const generateSampleWeights = () => {
-    // Create a sample JSON object to represent the weights
-    return {
-      weights_path: {
-        layer1: [0.1, 0.2, 0.3],
-        layer2: [0.4, 0.5, 0.6],
-        layer3: [0.7, 0.8, 0.9]
-      }
-    };
-  };
-
-  const updateWeights = async () => {
-    setLoading(true);
-    setMessage(null);
-
-    const data = generateSampleWeights();
-
+  const checkStatus = async () => {
+    setChecking(true);
+    setStatusError(null);
     try {
-      let response = await fetch('http://192.168.1.12:5002/update_weights', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data), // Send the JSON data in the request body
-      });
-
-      let result = await response.json();
-      setMessage(result.message || 'Weights updated successfully');
+      const response = await fetch(`${API_BASE_URL}/health`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setStatus(await response.json());
     } catch (error) {
       console.error(error);
-      setMessage('An error occurred. Please try again.');
+      setStatusError("Could not reach the server.");
     } finally {
-      setLoading(false);
+      setChecking(false);
     }
   };
 
-  const fetchWeights = () => {
-    setFetching(true);
-    setFetchMessage(null);
-
-    // Simulate a delay to mock the activity
-    setTimeout(() => {
-      setFetching(false);
-      setFetchMessage('Weights fetched successfully');
-    }, 2000);
+  const aggregate = async () => {
+    setAggregating(true);
+    setMessage(null);
+    try {
+      const response = await fetch(`${API_BASE_URL}/federated/aggregate`, { method: "POST" });
+      const result = await response.json();
+      setMessage(
+        response.ok
+          ? `Round ${result.round} complete: averaged ${result.clients} client updates (${result.samples} images).`
+          : result.error
+      );
+      checkStatus();
+    } catch (error) {
+      console.error(error);
+      setMessage("Could not reach the server.");
+    } finally {
+      setAggregating(false);
+    }
   };
 
   return (
@@ -72,26 +64,38 @@ const HomeScreen = () => {
         />
       </LinearGradient>
       <View style={styles.infoContainer}>
-        <Text style={styles.infoText}>This section is used only for demonstration purposes. In real-world applications, the core Federated Learning activities are done under the hood.</Text>
+        <Text style={styles.infoText}>This section shows the state of the federated learning server. In a real deployment, training and aggregation run automatically in the background.</Text>
       </View>
       <View style={styles.contentContainer}>
         <View style={styles.halfScreen}>
-          <Text style={styles.explainText}>1. Update the locally generated weights to the central server</Text>
-          <Button title="Update Weights" onPress={updateWeights} />
-          {loading && <ActivityIndicator size="large" color="#0000ff" />}
-          {message && (
+          <Text style={styles.explainText}>
+            1. Clients (hospitals) train on their own X-rays and send only weight updates to the
+            server (see scripts/fl_client.py in the server repository). Check how many updates are waiting.
+          </Text>
+          <Button title="Check Server Status" onPress={checkStatus} />
+          {checking && <ActivityIndicator size="large" color="#0000ff" />}
+          {status && (
             <View style={styles.resultContainer}>
-              <Text style={styles.resultText}>{message}</Text>
+              <Text style={styles.resultText}>
+                Round {status.round} · {status.pending_updates} pending update(s) · needs {status.min_clients}
+              </Text>
+            </View>
+          )}
+          {statusError && (
+            <View style={styles.resultContainer}>
+              <Text style={styles.resultText}>{statusError}</Text>
             </View>
           )}
         </View>
         <View style={styles.halfScreen}>
-          <Text style={styles.explainText}>2. Fetch the averaged out weights from Global server and update locally</Text>
-          <Button title="Fetch Weights" onPress={fetchWeights} />
-          {fetching && <ActivityIndicator size="large" color="#0000ff" />}
-          {fetchMessage && (
+          <Text style={styles.explainText}>
+            2. Average the pending updates (FedAvg) into a new global model. Predictions on the Home tab use it immediately.
+          </Text>
+          <Button title="Run Aggregation Round" onPress={aggregate} />
+          {aggregating && <ActivityIndicator size="large" color="#0000ff" />}
+          {message && (
             <View style={styles.resultContainer}>
-              <Text style={styles.resultText}>{fetchMessage}</Text>
+              <Text style={styles.resultText}>{message}</Text>
             </View>
           )}
         </View>
