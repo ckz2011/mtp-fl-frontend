@@ -1,50 +1,28 @@
-# Welcome to your Expo app 👋
+# Federated Pneumonia Detection – Mobile App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Expo / React Native client for **[mtp-fl-disease-detection](https://github.com/ckz2011/mtp-fl-disease-detection)**, an M.Tech project (Artificial Intelligence, IIT Jodhpur, 2024) by Chandni Kulshrestha on federated learning for pneumonia detection from chest X-rays.
 
-## Get started
+## Screens
 
-1. Install dependencies
+- **Home**: pick a chest X-ray from the photo library and send it to the server's global model (`POST /predict`). Shows the prediction and confidence.
+- **Federated Learning**: shows the server's current training round and pending client updates (`GET /health`), and can trigger a FedAvg aggregation round (`POST /federated/aggregate`).
+
+## Run it
+
+1. Start the server from the backend repository (`python app.py`, port 5002 by default).
+2. Point the app at it. Create a `.env` file in this folder:
+
+   ```
+   EXPO_PUBLIC_API_URL=http://<your-computer's-LAN-IP>:5002
+   ```
+
+3. Install and start:
 
    ```bash
    npm install
+   npx expo start
    ```
 
-2. Start the app
+   Open the app in Expo Go on a phone on the same network, or in an Android/iOS simulator.
 
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+> For research and education only. Not a medical device.
