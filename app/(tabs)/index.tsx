@@ -16,6 +16,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 
 import * as ImagePicker from "expo-image-picker";
+import { API_BASE_URL } from "@/constants/Api";
 
 export default function HomeScreen() {
   const [image, setImage] = useState(null);
@@ -56,7 +57,7 @@ export default function HomeScreen() {
     formData.append("file", { uri: localUri, name: filename, type });
 
     try {
-      let response = await fetch("http://192.168.1.12:5002/predict", {
+      let response = await fetch(`${API_BASE_URL}/predict`, {
         method: "POST",
         body: formData,
         headers: {
@@ -65,6 +66,10 @@ export default function HomeScreen() {
       });
 
       let result = await response.json();
+      if (!response.ok) {
+        alert(result.error || "The server could not process this image.");
+        return;
+      }
       setResult(result);
       setShowUploadImageButton(false);
     } catch (error) {
@@ -75,14 +80,6 @@ export default function HomeScreen() {
       setLoading(false);
       setShowUploadImageButton(false);
     }
-  };
-
-  const getLocalConfidenceScore = () => {
-    const min = 70;
-    const max = 80;
-    const randomScore = Math.random() * (max - min) + min;
-    const roundedScore = randomScore.toFixed(2);
-    return roundedScore;
   };
 
   return (
@@ -108,7 +105,7 @@ export default function HomeScreen() {
         {showInfo && (
           <View style={styles.infoContainer}>
             <Text style={styles.infoText}>
-              Proceed to Select an X-Ray Image to detect the presence of Pneumonia. The applications fetches the predictions data from a global server via `/predict` api and also computes the results locally using TensorFlowJS
+              Proceed to Select an X-Ray Image to detect the presence of Pneumonia. The application sends the image to the global model on the server via the `/predict` API
             </Text>
           </View>
         )}
@@ -142,25 +139,6 @@ export default function HomeScreen() {
               </Text>
               <Text style={styles.confidenceText}>
                 Confidence: {result.confidence}%
-              </Text>
-            </View>
-          )}
-          {result && (
-            <View style={styles.resultContainer}>
-              <Text>Local Result: </Text>
-              <Text
-                style={[
-                  styles.resultText,
-                  {
-                    color:
-                      result.result === "Pneumonia Detected" ? "red" : "green",
-                  },
-                ]}
-              >
-                {result.result}
-              </Text>
-              <Text style={styles.confidenceText}>
-                Confidence: {getLocalConfidenceScore()}%
               </Text>
             </View>
           )}
